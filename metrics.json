@@ -1,0 +1,114 @@
+{
+  "dataset": "Real dataset: dataset.csv",
+  "total_rows": 49680,
+  "train_rows": 39744,
+  "test_rows": 9936,
+  "n_trees": 200,
+  "accuracy": 0.8626,
+  "precision": 0.8746,
+  "recall": 0.8447,
+  "f1": 0.8594,
+  "cv_f1_mean": 0.8517,
+  "cv_f1_std": 0.0023,
+  "confusion": {
+    "tn": 4400,
+    "fp": 598,
+    "fn": 767,
+    "tp": 4171
+  },
+  "importances": [
+    {
+      "feature": "path_length",
+      "importance": 0.1246
+    },
+    {
+      "feature": "num_digits",
+      "importance": 0.1122
+    },
+    {
+      "feature": "digit_ratio",
+      "importance": 0.1046
+    },
+    {
+      "feature": "num_suspicious_words",
+      "importance": 0.0951
+    },
+    {
+      "feature": "path_depth",
+      "importance": 0.0899
+    },
+    {
+      "feature": "url_length",
+      "importance": 0.0896
+    },
+    {
+      "feature": "host_entropy",
+      "importance": 0.0878
+    },
+    {
+      "feature": "host_length",
+      "importance": 0.0723
+    },
+    {
+      "feature": "query_length",
+      "importance": 0.045
+    },
+    {
+      "feature": "num_special_chars",
+      "importance": 0.0371
+    },
+    {
+      "feature": "num_subdomains",
+      "importance": 0.0369
+    },
+    {
+      "feature": "num_dots",
+      "importance": 0.0342
+    },
+    {
+      "feature": "is_ip",
+      "importance": 0.0178
+    },
+    {
+      "feature": "num_params",
+      "importance": 0.0162
+    },
+    {
+      "feature": "suspicious_tld",
+      "importance": 0.0136
+    },
+    {
+      "feature": "num_hyphens_host",
+      "importance": 0.0116
+    },
+    {
+      "feature": "brand_in_host",
+      "importance": 0.0061
+    },
+    {
+      "feature": "double_slash_in_path",
+      "importance": 0.0022
+    },
+    {
+      "feature": "has_port",
+      "importance": 0.002
+    },
+    {
+      "feature": "is_shortener",
+      "importance": 0.0012
+    },
+    {
+      "feature": "has_at",
+      "importance": 0.0
+    },
+    {
+      "feature": "is_https",
+      "importance": 0.0
+    },
+    {
+      "feature": "has_punycode",
+      "importance": 0.0
+    }
+  ],
+  "is_synthetic": false
+}

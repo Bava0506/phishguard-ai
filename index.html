@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>🛡️ PhishGuard AI</h1>
+  <p>{{ t('app_tagline') }}</p>
+</section>
+
+{% if g.user %}
+<div class="grid2">
+  <form class="card" method="post" action="{{ url_for('scan_url') }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <h2>🔗 {{ t('check_url') }}</h2>
+    <label for="url">{{ t('enter_url') }}</label>
+    <input id="url" name="url" type="text" maxlength="2048" placeholder="https://example.com/login" required autocomplete="off">
+    <button class="btn" type="submit">{{ t('scan_btn') }}</button>
+  </form>
+
+  <form class="card" method="post" action="{{ url_for('scan_qr') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <h2>📷 {{ t('check_qr') }}</h2>
+    <label for="qr">{{ t('upload_qr') }}</label>
+    <input id="qr" name="qr" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" required>
+    <button class="btn" type="submit">{{ t('scan_qr_btn') }}</button>
+  </form>
+</div>
+{% else %}
+<div class="card narrow" style="text-align:center">
+  <p>{{ t('login_needed') }}</p>
+  <a class="btn" href="{{ url_for('login') }}">{{ t('login') }}</a>
+  <a class="btn sec" href="{{ url_for('register') }}">{{ t('register') }}</a>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>How it works</h2>
+  <ol>
+    <li>Paste a link or upload a QR code image (the QR is decoded to its hidden URL).</li>
+    <li>A <b>Random Forest</b> model scores 23 features of the URL text; a <b>brand check</b> looks for fake lookalikes of banks and popular services.</li>
+    <li>You get a 0-100 <b>risk score</b>, the <b>reasons</b> behind it, and a warning in <b>Tamil or English</b>.</li>
+    <li>Download a <b>PDF report</b> or review your <b>scan history</b> any time.</li>
+  </ol>
+  <p class="muted">{{ t('never_visit') }}</p>
+</div>
+{% endblock %}

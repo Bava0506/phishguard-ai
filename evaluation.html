@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Model evaluation - PhishGuard AI{% endblock %}
+{% block content %}
+<h2>{{ t('evaluation') }}</h2>
+{% if not m %}
+<div class="card"><p>No metrics found. Run <code>python train_model.py</code> first.</p></div>
+{% else %}
+{% if m.is_synthetic %}
+<div class="warnbox" style="margin-bottom:1rem">⚠️ These figures come from a <b>synthetic demo dataset</b>. For your final report, retrain on a real dataset with
+<code>python train_model.py --csv your_data.csv</code> and this page will update automatically.</div>
+{% endif %}
+<div class="stats">
+  <div class="stat"><b>{{ (m.accuracy * 100)|round(2) }}%</b><span>Accuracy</span></div>
+  <div class="stat"><b>{{ (m.precision * 100)|round(2) }}%</b><span>Precision</span></div>
+  <div class="stat"><b>{{ (m.recall * 100)|round(2) }}%</b><span>Recall</span></div>
+  <div class="stat"><b>{{ (m.f1 * 100)|round(2) }}%</b><span>F1-score</span></div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h3>Confusion matrix (test set)</h3>
+    <table style="text-align:center">
+      <tr><th></th><th>Predicted safe</th><th>Predicted phishing</th></tr>
+      <tr><th>Actually safe</th><td><b>{{ m.confusion.tn }}</b><br><span class="muted">true negative</span></td><td>{{ m.confusion.fp }}<br><span class="muted">false positive</span></td></tr>
+      <tr><th>Actually phishing</th><td>{{ m.confusion.fn }}<br><span class="muted">false negative</span></td><td><b>{{ m.confusion.tp }}</b><br><span class="muted">true positive</span></td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Training details</h3>
+    <table>
+      <tr><td>Dataset</td><td>{{ m.dataset }}</td></tr>
+      <tr><td>Rows (train / test)</td><td>{{ m.train_rows }} / {{ m.test_rows }}</td></tr>
+      <tr><td>Trees in forest</td><td>{{ m.n_trees }}</td></tr>
+      <tr><td>5-fold CV F1</td><td>{{ (m.cv_f1_mean * 100)|round(2) }}% &plusmn; {{ (m.cv_f1_std * 100)|round(2) }}</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Feature importance</h3>
+  <table>
+    {% set top = m.importances[0].importance or 1 %}
+    {% for f in m.importances[:12] %}
+    <tr><td style="width:46%">{{ labels.get(f.feature, f.feature) }}</td>
+      <td><div class="bar"><i style="width:{{ (f.importance / top * 100)|round }}%"></i></div></td>
+      <td style="width:60px;text-align:right">{{ (f.importance * 100)|round(1) }}%</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

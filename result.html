@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Scan result - PhishGuard AI{% endblock %}
+{% block content %}
+{% set colors = {'safe': '#15803d', 'suspicious': '#d97706', 'phishing': '#b91c1c'} %}
+<div class="card">
+  <p class="muted" style="margin-top:0">{{ t('scanned_url') }} &middot; {{ t('url_type') if scan.input_type == 'url' else t('qr_type') }} &middot; {{ scan.created_at }} UTC</p>
+  <div class="mono">{{ d.url }}</div>
+
+  <div class="verdict" style="margin-top:1.1rem">
+    <div class="gauge" style="background:conic-gradient({{ colors[d.label] }} {{ d.score * 3.6 }}deg, #e2e8f0 0)">
+      <div><span>{{ d.score }}<small>/ 100</small></span></div>
+    </div>
+    <div style="flex:1;min-width:220px">
+      <span class="badge {{ d.label }}">{{ verdict_text(d.label) }}</span>
+      <div class="alert {{ d.label }}" style="margin-top:.6rem" role="alert">{{ warning_text(d.label) }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>{{ t('why') }}</h2>
+  <ul class="reasons">
+    {% for r in d.reasons %}<li>{{ render_reason(r) }}</li>{% endfor %}
+  </ul>
+  {% if d.brand %}<p class="muted">{{ t('official_domain') }}: <b>{{ d.brand.official }}</b></p>{% endif %}
+</div>
+
+{% if d.factors %}
+<div class="card">
+  <h2>{{ t('top_factors') }}</h2>
+  <table>
+    {% for f in d.factors %}
+    <tr>
+      <td>{{ f.label }}</td>
+      <td style="width:45%"><div class="bar bad"><i style="width:{{ [f.impact * 2, 100]|min }}%"></i></div></td>
+      <td style="width:70px;text-align:right">+{{ f.impact }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p class="muted">Each bar shows how many points the model's phishing probability falls when that factor is replaced by a typical safe-URL value.</p>
+</div>
+{% endif %}
+
+<div class="noprint">
+  <a class="btn" href="{{ url_for('report', scan_id=scan.id) }}">📄 {{ t('download_pdf') }}</a>
+  <button class="btn sec" onclick="window.print()">🖨️ {{ t('print_page') }}</button>
+  <a class="btn sec" href="{{ url_for('index') }}">{{ t('back') }}</a>
+</div>
+{% endblock %}
