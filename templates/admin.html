@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Admin - PhishGuard AI{% endblock %}
+{% block content %}
+{% set total = stats.scans or 1 %}
+<div class="stats">
+  <div class="stat"><b>{{ stats.users }}</b><span>Registered users</span></div>
+  <div class="stat"><b>{{ stats.scans }}</b><span>Total scans</span></div>
+  <div class="stat"><b>{{ stats.qr_scans }}</b><span>QR scans</span></div>
+  <div class="stat"><b style="color:var(--bad)">{{ by_label.get('phishing', 0) }}</b><span>Phishing detected</span></div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2>Scan outcomes</h2>
+    <table>
+      {% for key, cls in [('safe','ok'),('suspicious','warn'),('phishing','bad')] %}
+      <tr><td style="width:110px">{{ verdict_text(key) }}</td>
+          <td><div class="bar {{ cls }}"><i style="width:{{ (by_label.get(key,0) / total * 100)|round }}%"></i></div></td>
+          <td style="width:40px;text-align:right">{{ by_label.get(key, 0) }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="card">
+    <h2>Scans, last 7 days</h2>
+    {% if daily %}
+    {% set peak = (daily|map(attribute='n')|max) or 1 %}
+    <table>
+      {% for r in daily %}
+      <tr><td style="width:100px">{{ r.d }}</td><td><div class="bar"><i style="width:{{ (r.n / peak * 100)|round }}%"></i></div></td><td style="width:40px;text-align:right">{{ r.n }}</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<p class="muted">No scans yet.</p>{% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Users</h2>
+  <div style="overflow-x:auto"><table>
+    <tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Scans</th><th></th></tr>
+    {% for u in users %}
+    <tr><td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td><td>{{ u.created_at }}</td><td>{{ u.scans }}</td>
+      <td>{% if u.role != 'admin' %}
+        <form method="post" action="{{ url_for('admin_delete_user', user_id=u.id) }}" onsubmit="return confirm('Delete this user and all their scans?')">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn sm danger">Delete</button></form>{% endif %}</td></tr>
+    {% endfor %}
+  </table></div>
+</div>
+
+<div class="card">
+  <h2>Recent scans (all users)</h2>
+  <div style="overflow-x:auto"><table>
+    <tr><th>Date</th><th>User</th><th>URL</th><th>Score</th><th>Verdict</th><th></th></tr>
+    {% for r in recent %}
+    <tr><td>{{ r.created_at }}</td><td>{{ r.name }}</td><td class="url" title="{{ r.url }}">{{ r.url }}</td><td>{{ r.score }}</td>
+      <td><span class="badge {{ r.label }}">{{ verdict_text(r.label) }}</span></td>
+      <td><a class="btn sm" href="{{ url_for('result', scan_id=r.id) }}">{{ t('view') }}</a></td></tr>
+    {% else %}<tr><td colspan="6" class="muted">No scans yet.</td></tr>{% endfor %}
+  </table></div>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Register - PhishGuard AI{% endblock %}
+{% block content %}
+<form class="card narrow" method="post" autocomplete="on">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <h2>{{ t('register') }}</h2>
+  <label for="name">{{ t('name') }}</label>
+  <input id="name" name="name" type="text" minlength="2" maxlength="60" required autocomplete="name">
+  <label for="email">{{ t('email') }}</label>
+  <input id="email" name="email" type="email" maxlength="120" required autocomplete="email">
+  <label for="password">{{ t('password') }}</label>
+  <input id="password" name="password" type="password" minlength="8" required autocomplete="new-password">
+  <p class="muted">At least 8 characters, with a letter and a number.</p>
+  <button class="btn" type="submit">{{ t('register') }}</button>
+  <p class="muted">{{ t('have_account') }} <a href="{{ url_for('login') }}">{{ t('login') }}</a></p>
+</form>
+{% endblock %}
